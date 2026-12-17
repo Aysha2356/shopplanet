@@ -1,0 +1,665 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover" />
+    <title>ShopPlanet Route Visualizer</title>
+    <style>
+      html,
+      body {
+        margin: 0;
+        height: 100%;
+        background: #000;
+        color: #cfe3ff;
+        font:
+          12px/1.4 ui-monospace,
+          Menlo,
+          Consolas,
+          monospace;
+        overflow: hidden;
+      }
+      canvas {
+        position: fixed;
+        inset: 0;
+        width: 100%;
+        height: 100%;
+        display: block;
+        touch-action: manipulation;
+      }
+      #hud {
+        position: fixed;
+        top: max(14px, env(safe-area-inset-top));
+        right: max(16px, env(safe-area-inset-right));
+        display: grid;
+        grid-template-columns: auto auto;
+        gap: 5px 18px;
+        text-align: right;
+        letter-spacing: 0.08em;
+        pointer-events: none;
+        max-width: 60vw;
+      }
+      #hud span {
+        color: #5f7a99;
+        font-size: 10px;
+        text-transform: uppercase;
+        align-self: center;
+      }
+      #hud b {
+        color: #fff;
+        font-weight: 600;
+        font-size: 14px;
+        overflow-wrap: anywhere;
+      }
+      #hud i {
+        grid-column: 1/3;
+        height: 12px;
+      }
+      #back {
+        position: fixed;
+        top: max(14px, env(safe-area-inset-top));
+        left: max(16px, env(safe-area-inset-left));
+        color: #8fb2d9;
+        text-decoration: none;
+        font-size: 12px;
+        letter-spacing: 0.06em;
+      }
+      #ctl {
+        position: fixed;
+        left: 0;
+        right: 0;
+        bottom: 0;
+        padding: 26px max(12px, env(safe-area-inset-right)) max(12px, env(safe-area-inset-bottom))
+          max(12px, env(safe-area-inset-left));
+        background: linear-gradient(transparent, #000d 45%);
+        display: flex;
+        flex-wrap: wrap;
+        gap: 8px;
+        justify-content: center;
+        align-items: center;
+      }
+      select,
+      button,
+      label.chip {
+        font: inherit;
+        background: #0b1320;
+        color: #cfe3ff;
+        border: 1px solid #223249;
+        border-radius: 6px;
+        padding: 7px 9px;
+        min-width: 0;
+      }
+      button {
+        cursor: pointer;
+      }
+      button:hover {
+        border-color: #3b6dff;
+      }
+      label.chip {
+        display: flex;
+        gap: 6px;
+        align-items: center;
+      }
+      input[type='range'] {
+        width: 80px;
+        accent-color: #3b6dff;
+      }
+      #tip {
+        width: 100%;
+        text-align: center;
+        color: #5f7a99;
+        font-size: 11px;
+      }
+    </style>
+  </head>
+  <body>
+    <canvas id="cv"></canvas>
+    <a id="back" href="javascript:history.length>1?history.back():window.close()">&larr; back</a>
+    <div id="hud">
+      <span>Place</span>
+      <b id="h_place">-</b>
+      <span>Network</span>
+      <b id="h_net">indoor walk</b>
+      <i></i>
+      <span>Algorithm</span>
+      <b id="h_alg">-</b>
+      <span>Nodes</span>
+      <b id="h_nodes">-</b>
+      <span>Explored</span>
+      <b id="h_exp">0</b>
+      <span>Reached</span>
+      <b id="h_reach">0 m</b>
+      <span>Compute</span>
+      <b id="h_cpu">-</b>
+      <span>Path</span>
+      <b id="h_path">-</b>
+    </div>
+    <div id="ctl">
+      <select id="lv" aria-label="Destination level"></select>
+      <select id="dest" aria-label="Destination"></select>
+      <select id="alg" aria-label="Algorithm">
+        <option value="astar">A*</option>
+        <option value="dijkstra">Dijkstra</option>
+        <option value="greedy">Greedy</option>
+      </select>
+      <label class="chip">
+        Speed
+        <input id="spd" type="range" min="1" max="6" value="3" />
+      </label>
+      <label class="chip">
+        <input id="stall" type="checkbox" />
+        Festival stall
+      </label>
+      <button id="go">Replay</button>
+      <div id="tip">
+        Tap the map to choose any destination. Compare A* with Dijkstra to see how many fewer nodes
+        A* explores.
+      </div>
+    </div>
+    <script src="js/data.js"></script>
+    <script>
+      /* Route visualizer: runs a real search on a fine grid of the walkable floor (halls minus shops, obstacles and active stalls) and animates the exploration. */
+      const S = 3,
+        C = 3,
+        SQ2 = Math.SQRT2,
+        $ = (id) => document.getElementById(id);
+      const LIFT = STORES.findIndex((s) => /Elevator/i.test(s.name));
+      let SAVED = {};
+      try {
+        SAVED = JSON.parse(localStorage.getItem('shopplanet.layout') || '{}');
+      } catch (e) {}
+      const day = () => window.SIMDAY || new Date().toLocaleDateString('en-CA');
+      const blkOn = (b, l) =>
+        (b[4] === undefined || b[4] < 0 || b[4] === l) &&
+        (!b[5] || b[5] <= day()) &&
+        (!b[6] || b[6] >= day());
+      const tn = (l, i) => (SAVED.ovr && SAVED.ovr[l + ':' + i]) || tenant0(l, i);
+      let minx = 1e9,
+        miny = 1e9,
+        maxx = 0,
+        maxy = 0;
+      ZONES.forEach((z) => {
+        minx = Math.min(minx, z[1]);
+        miny = Math.min(miny, z[2]);
+        maxx = Math.max(maxx, z[3]);
+        maxy = Math.max(maxy, z[4]);
+      });
+      const W = Math.ceil((maxx - minx) / S),
+        H = Math.ceil((maxy - miny) / S),
+        N = W * H,
+        STALL = [500, 222, 540, 242];
+      const inR = (x, y, r, m) => x >= r[0] - m && x <= r[2] + m && y >= r[1] - m && y <= r[3] + m;
+      const cx = (i) => minx + ((i % W) + 0.5) * S,
+        cy = (i) => miny + (Math.floor(i / W) + 0.5) * S;
+      /* ---------- grid for one level ---------- */
+      let walk,
+        walkN = 0,
+        stalls = [];
+      function build(level) {
+        stalls = (SAVED.blk || []).filter((b) => blkOn(b, level));
+        if ($('stall').checked)
+          stalls = stalls.concat([[...STALL, level, '', '', 'Festival Sweets', 'demo']]);
+        walk = new Uint8Array(N);
+        walkN = 0;
+        for (let i = 0; i < N; i++) {
+          const x = cx(i),
+            y = cy(i);
+          if (!ZONES.some((z) => x >= z[1] && x <= z[3] && y >= z[2] && y <= z[4])) continue;
+          if (
+            OBS.some((o) => inR(x, y, o, C)) ||
+            STORES.some((s) => inR(x, y, s.r, C)) ||
+            stalls.some((b) => inR(x, y, b, C))
+          )
+            continue;
+          walk[i] = 1;
+          walkN++;
+        }
+      }
+      function snap(px, py) {
+        let x = Math.round((px - minx) / S - 0.5),
+          y = Math.round((py - miny) / S - 0.5);
+        x = Math.max(0, Math.min(W - 1, x));
+        y = Math.max(0, Math.min(H - 1, y));
+        for (let r = 0; r < 60; r++)
+          for (let dy = -r; dy <= r; dy++)
+            for (let dx = -r; dx <= r; dx++) {
+              if (Math.max(Math.abs(dx), Math.abs(dy)) !== r) continue;
+              const X = x + dx,
+                Y = y + dy;
+              if (X >= 0 && Y >= 0 && X < W && Y < H && walk[Y * W + X]) return Y * W + X;
+            }
+        return -1;
+      }
+      const probe = (s) => {
+        const d = s.doors[0],
+          k = 10;
+        return {
+          E: [s.r[2] + k, d.p],
+          W: [s.r[0] - k, d.p],
+          N: [d.p, s.r[1] - k],
+          S: [d.p, s.r[3] + k],
+        }[d.s];
+      };
+      /* ---------- search (binary heap, 8-connected, no corner cutting) ---------- */
+      function search(s, t, alg) {
+        const t0 = performance.now(),
+          g = new Float32Array(N).fill(Infinity),
+          par = new Int32Array(N).fill(-1),
+          closed = new Uint8Array(N),
+          order = new Int32Array(N);
+        const hF = [],
+          hN = [];
+        const push = (f, n) => {
+          let i = hF.length;
+          hF.push(f);
+          hN.push(n);
+          while (i > 0) {
+            const p = (i - 1) >> 1;
+            if (hF[p] <= f) break;
+            hF[i] = hF[p];
+            hN[i] = hN[p];
+            i = p;
+          }
+          hF[i] = f;
+          hN[i] = n;
+        };
+        const pop = () => {
+          const f0 = hF[0],
+            n0 = hN[0],
+            f = hF.pop(),
+            n = hN.pop(),
+            L = hF.length;
+          if (L) {
+            let i = 0;
+            for (;;) {
+              let c = 2 * i + 1;
+              if (c >= L) break;
+              if (c + 1 < L && hF[c + 1] < hF[c]) c++;
+              if (hF[c] >= f) break;
+              hF[i] = hF[c];
+              hN[i] = hN[c];
+              i = c;
+            }
+            hF[i] = f;
+            hN[i] = n;
+          }
+          return [f0, n0];
+        };
+        const tx = t % W,
+          ty = Math.floor(t / W),
+          h = (n) => {
+            if (alg === 'dijkstra') return 0;
+            const dx = Math.abs((n % W) - tx),
+              dy = Math.abs(Math.floor(n / W) - ty);
+            return dx + dy + (SQ2 - 2) * Math.min(dx, dy);
+          };
+        const key = (gv, n) => (alg === 'greedy' ? h(n) : gv + h(n));
+        g[s] = 0;
+        push(key(0, s), s);
+        let cnt = 0,
+          found = false;
+        while (hF.length) {
+          const [, n] = pop();
+          if (closed[n]) continue;
+          closed[n] = 1;
+          order[cnt++] = n;
+          if (n === t) {
+            found = true;
+            break;
+          }
+          const x = n % W,
+            y = (n / W) | 0;
+          for (let dy = -1; dy <= 1; dy++)
+            for (let dx = -1; dx <= 1; dx++) {
+              if (!dx && !dy) continue;
+              const X = x + dx,
+                Y = y + dy;
+              if (X < 0 || Y < 0 || X >= W || Y >= H) continue;
+              const m = Y * W + X;
+              if (!walk[m] || closed[m]) continue;
+              if (dx && dy && (!walk[y * W + X] || !walk[Y * W + x])) continue;
+              const ng = g[n] + (dx && dy ? SQ2 : 1);
+              if (ng < g[m]) {
+                g[m] = ng;
+                par[m] = n;
+                push(key(ng, m), m);
+              }
+            }
+        }
+        const ms = performance.now() - t0;
+        if (!found) return { found: false, order: order.subarray(0, cnt), g, ms };
+        let cells = [];
+        for (let n = t; n !== -1; n = par[n]) cells.push(n);
+        cells.reverse();
+        // string pulling: keep only the corners the path really needs, so the glowing line is smooth
+        const clear = (a, b) => {
+          const ax = cx(a),
+            ay = cy(a),
+            bx = cx(b),
+            by = cy(b),
+            L = Math.hypot(bx - ax, by - ay),
+            st = Math.max(1, Math.ceil(L / (S * 0.5)));
+          for (let k = 0; k <= st; k++) {
+            const x = ax + ((bx - ax) * k) / st,
+              y = ay + ((by - ay) * k) / st,
+              gx = Math.floor((x - minx) / S),
+              gy = Math.floor((y - miny) / S);
+            if (gx < 0 || gy < 0 || gx >= W || gy >= H || !walk[gy * W + gx]) return false;
+          }
+          return true;
+        };
+        const pts = [cells[0]];
+        let a = 0;
+        while (a < cells.length - 1) {
+          let b = cells.length - 1;
+          while (b > a + 1 && !clear(cells[a], cells[b])) b--;
+          pts.push(cells[b]);
+          a = b;
+        }
+        const poly = pts.map((n) => [cx(n), cy(n)]);
+        let len = 0;
+        for (let i = 1; i < poly.length; i++)
+          len += Math.hypot(poly[i][0] - poly[i - 1][0], poly[i][1] - poly[i - 1][1]);
+        return { found: true, order: order.subarray(0, cnt), g, ms, poly, len: len * MPP };
+      }
+      /* ---------- drawing ---------- */
+      const cv = $('cv'),
+        ctx = cv.getContext('2d'),
+        dpr = Math.min(2, window.devicePixelRatio || 1);
+      let CW, CH, K, OX, OY;
+      const mk = () => {
+        const c = document.createElement('canvas');
+        c.width = W;
+        c.height = H;
+        return c;
+      };
+      let base = mk(),
+        exl = mk(),
+        exI = null,
+        legs = [],
+        cur = 0,
+        phase = 'idle',
+        shown = 0,
+        pathT = 0,
+        maxG = 0,
+        destName = '',
+        custom = null,
+        raf = 0,
+        cpuTotal = 0,
+        pathTotal = 0,
+        t0wait = 0;
+      function layout() {
+        CW = innerWidth;
+        CH = innerHeight;
+        cv.width = CW * dpr;
+        cv.height = CH * dpr;
+        const top = 64,
+          bot = 96,
+          w = W * S,
+          h = H * S;
+        K = Math.min((CW - 24) / w, (CH - top - bot) / h);
+        OX = (CW - w * K) / 2;
+        OY = top + (CH - top - bot - h * K) / 2;
+      }
+      const sx = (x) => OX + (x - minx) * K,
+        sy = (y) => OY + (y - miny) * K;
+      function paintBase() {
+        const b = base.getContext('2d'),
+          im = b.createImageData(W, H);
+        for (let i = 0; i < N; i++)
+          if (walk[i]) {
+            im.data[i * 4] = 42;
+            im.data[i * 4 + 1] = 58;
+            im.data[i * 4 + 2] = 86;
+            im.data[i * 4 + 3] = 90;
+          }
+        b.putImageData(im, 0, 0);
+        const e = exl.getContext('2d');
+        e.clearRect(0, 0, W, H);
+        exI = e.createImageData(W, H);
+      }
+      function frame(now) {
+        raf = requestAnimationFrame(frame);
+        const L = legs[cur];
+        if (!L) return;
+        const res = L.res,
+          spd = +$('spd').value,
+          total = res.order.length;
+        if (phase === 'explore') {
+          const per = Math.max(1, Math.ceil(total / (60 * (8 / spd))));
+          const end = Math.min(total, shown + per);
+          for (let k = shown; k < end; k++) {
+            const n = res.order[k],
+              gv = res.g[n];
+            maxG = Math.max(maxG, gv);
+            const t = Math.min(
+              1,
+              gv / (res.found ? res.g[res.order[total - 1]] || 1 : Math.max(maxG, 1)),
+            );
+            exI.data[n * 4] = 20 + 90 * t;
+            exI.data[n * 4 + 1] = 60 + 120 * t;
+            exI.data[n * 4 + 2] = 255;
+            exI.data[n * 4 + 3] = 95 + 80 * t;
+          }
+          shown = end;
+          exl.getContext('2d').putImageData(exI, 0, 0);
+          if (shown >= total) {
+            phase = res.found ? 'path' : 'done';
+            pathT = 0;
+          }
+        } else if (phase === 'path') {
+          pathT = Math.min(1, pathT + (0.02 * spd) / 3);
+          if (pathT >= 1) {
+            phase = 'done';
+            t0wait = now;
+          }
+        } else if (phase === 'done' && legs[cur + 1] && now - t0wait > 900) {
+          cur++;
+          startLeg();
+        }
+        draw(L, res);
+        hud(L, res);
+      }
+      function glow(x, y, col, r) {
+        const g = ctx.createRadialGradient(x, y, 0, x, y, r);
+        g.addColorStop(0, col);
+        g.addColorStop(1, 'rgba(0,0,0,0)');
+        ctx.fillStyle = g;
+        ctx.fillRect(x - r, y - r, 2 * r, 2 * r);
+        ctx.fillStyle = '#fff';
+        ctx.beginPath();
+        ctx.arc(x, y, 2.2, 0, 7);
+        ctx.fill();
+      }
+      function draw(L, res) {
+        ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+        ctx.fillStyle = '#000';
+        ctx.fillRect(0, 0, CW, CH);
+        ctx.imageSmoothingEnabled = false;
+        ctx.drawImage(base, OX, OY, W * S * K, H * S * K);
+        ctx.strokeStyle = '#15233a';
+        ctx.lineWidth = 1;
+        ctx.fillStyle = '#2b3d57';
+        ctx.font = '8px ui-monospace,monospace';
+        ctx.textAlign = 'center';
+        STORES.forEach((s, i) => {
+          ctx.strokeRect(sx(s.r[0]), sy(s.r[1]), (s.r[2] - s.r[0]) * K, (s.r[3] - s.r[1]) * K);
+          if (K > 0.7) ctx.fillText(tn(L.level, i).name.slice(0, 12), sx(s.lab[0]), sy(s.lab[1]));
+        });
+        stalls.forEach((b) => {
+          ctx.fillStyle = 'rgba(255,176,46,.35)';
+          ctx.strokeStyle = '#ffb02e';
+          ctx.fillRect(sx(b[0]), sy(b[1]), (b[2] - b[0]) * K, (b[3] - b[1]) * K);
+          ctx.strokeRect(sx(b[0]), sy(b[1]), (b[2] - b[0]) * K, (b[3] - b[1]) * K);
+        });
+        ctx.imageSmoothingEnabled = true;
+        ctx.globalCompositeOperation = 'lighter';
+        ctx.drawImage(exl, OX, OY, W * S * K, H * S * K);
+        if ('filter' in ctx) {
+          ctx.filter = 'blur(2px)';
+          ctx.globalAlpha = 0.6;
+          ctx.drawImage(exl, OX, OY, W * S * K, H * S * K);
+          ctx.filter = 'none';
+          ctx.globalAlpha = 1;
+        }
+        if (phase === 'explore') {
+          ctx.fillStyle = 'rgba(190,215,255,.9)';
+          for (let k = Math.max(0, shown - 160); k < shown; k++) {
+            const n = res.order[k];
+            ctx.fillRect(sx(cx(n)) - 1, sy(cy(n)) - 1, 2, 2);
+          }
+        }
+        ctx.globalCompositeOperation = 'source-over';
+        if (res.found && (phase === 'path' || phase === 'done')) {
+          const P = res.poly,
+            tot = P.reduce(
+              (a, p, i) => a + (i ? Math.hypot(p[0] - P[i - 1][0], p[1] - P[i - 1][1]) : 0),
+              0,
+            );
+          let lim = tot * pathT,
+            acc = 0;
+          const trace = () => {
+            ctx.beginPath();
+            ctx.moveTo(sx(P[0][0]), sy(P[0][1]));
+            for (let i = 1; i < P.length; i++) {
+              const d = Math.hypot(P[i][0] - P[i - 1][0], P[i][1] - P[i - 1][1]);
+              if (acc + d <= lim) {
+                ctx.lineTo(sx(P[i][0]), sy(P[i][1]));
+                acc += d;
+              } else {
+                const f = (lim - acc) / d;
+                ctx.lineTo(
+                  sx(P[i - 1][0] + (P[i][0] - P[i - 1][0]) * f),
+                  sy(P[i - 1][1] + (P[i][1] - P[i - 1][1]) * f),
+                );
+                break;
+              }
+            }
+            ctx.stroke();
+          };
+          ctx.lineJoin = ctx.lineCap = 'round';
+          ctx.shadowColor = '#7fe9ff';
+          ctx.shadowBlur = 22;
+          ctx.strokeStyle = 'rgba(127,233,255,.85)';
+          ctx.lineWidth = 7 * Math.max(0.7, K / 1.4);
+          acc = 0;
+          trace();
+          ctx.shadowBlur = 8;
+          ctx.strokeStyle = '#fff';
+          ctx.lineWidth = 2.6 * Math.max(0.7, K / 1.4);
+          acc = 0;
+          trace();
+          ctx.shadowBlur = 0;
+        }
+        glow(sx(L.sx), sy(L.sy), 'rgba(255,184,0,.9)', 26 * Math.max(0.8, K / 1.4));
+        glow(sx(L.tx), sy(L.ty), 'rgba(25,240,138,.9)', 26 * Math.max(0.8, K / 1.4));
+      }
+      function hud(L, res) {
+        const done = phase === 'done' || phase === 'path';
+        $('h_exp').textContent = shown.toLocaleString('en-IN');
+        $('h_reach').textContent = (maxG * S * MPP).toFixed(1) + ' m';
+        $('h_cpu').textContent =
+          (cpuTotal + (cur === legs.length - 1 || true ? 0 : 0)).toFixed(2) + ' ms';
+        const last = cur === legs.length - 1 && phase === 'done';
+        $('h_path').textContent = !res.found
+          ? phase === 'done'
+            ? 'NONE'
+            : '-'
+          : last
+            ? pathTotal.toFixed(1) + ' m · ' + Math.round(pathTotal / WALK) + ' s'
+            : '-';
+      }
+      /* ---------- run ---------- */
+      function startLeg() {
+        const L = legs[cur];
+        build(L.level);
+        paintBase();
+        const s = snap(L.fromPt[0], L.fromPt[1]),
+          t = snap(L.toPt[0], L.toPt[1]);
+        L.sx = cx(s);
+        L.sy = cy(s);
+        L.tx = cx(t);
+        L.ty = cy(t);
+        L.res = search(s, t, $('alg').value);
+        shown = 0;
+        maxG = 0;
+        phase = 'explore';
+        $('h_nodes').textContent = walkN.toLocaleString('en-IN');
+        $('h_net').textContent = 'indoor walk · L' + (L.level + 1);
+        cpuTotal = legs.slice(0, cur + 1).reduce((a, l) => a + (l.res ? l.res.ms : 0), 0);
+        pathTotal = legs
+          .slice(0, cur + 1)
+          .reduce((a, l) => a + (l.res && l.res.found ? l.res.len : 0), 0);
+      }
+      function plan() {
+        cancelAnimationFrame(raf);
+        const lv = +$('lv').value,
+          i = $('dest').value;
+        legs = [];
+        cur = 0;
+        $('h_alg').textContent = { astar: 'A*', dijkstra: 'DIJKSTRA', greedy: 'GREEDY' }[
+          $('alg').value
+        ];
+        let goal, name;
+        if (custom) {
+          goal = custom;
+          name = 'Custom point';
+        } else {
+          const s = STORES[+i];
+          goal = probe(s);
+          name = tn(lv, +i).name;
+        }
+        $('h_place').textContent = name;
+        if (lv === 0) legs.push({ level: 0, fromPt: START, toPt: goal });
+        else {
+          legs.push({ level: 0, fromPt: START, toPt: probe(STORES[LIFT]) });
+          legs.push({ level: lv, fromPt: probe(STORES[LIFT]), toPt: goal });
+        }
+        startLeg();
+        raf = requestAnimationFrame(frame);
+      }
+      const lvSel = $('lv');
+      for (let l = 0; l < LEVELS; l++) lvSel.add(new Option('Level ' + (l + 1), l));
+      function fillDest() {
+        const l = +lvSel.value,
+          d = $('dest');
+        d.innerHTML = '';
+        STORES.forEach((s, i) => {
+          if (i === LIFT) return;
+          d.add(new Option(tn(l, i).name, i));
+        });
+        const keep = ['Sarees', 'Kurtas'];
+      }
+      lvSel.onchange = () => {
+        custom = null;
+        fillDest();
+        plan();
+      };
+      $('dest').onchange = () => {
+        custom = null;
+        plan();
+      };
+      $('alg').onchange = plan;
+      $('go').onclick = plan;
+      $('stall').onchange = plan;
+      cv.addEventListener('click', (e) => {
+        const r = cv.getBoundingClientRect(),
+          x = minx + (e.clientX - r.left - OX) / K,
+          y = miny + (e.clientY - r.top - OY) / K;
+        if (x < minx || y < miny || x > maxx || y > maxy) return;
+        const L = legs[legs.length - 1];
+        build(L.level);
+        const n = snap(x, y);
+        if (n < 0) return;
+        custom = [cx(n), cy(n)];
+        plan();
+      });
+      addEventListener('resize', () => {
+        layout();
+      });
+      layout();
+      fillDest();
+      $('dest').selectedIndex = Math.min(8, $('dest').options.length - 1);
+      plan();
+    </script>
+  </body>
+</html>

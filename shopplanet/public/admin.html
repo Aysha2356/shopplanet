@@ -1,0 +1,1655 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <title>ShopPlanet Admin · Product Management</title>
+    <style>
+      :root {
+        --bg: #f4f6f9;
+        --card: #fff;
+        --ink: #1b2430;
+        --mut: #6b7788;
+        --line: #e2e7ee;
+        --ac: #1f5fd1;
+        --acs: #e8f0fd;
+        --ok: #12805c;
+        --oks: #e3f5ee;
+        --wa: #a65f00;
+        --was: #fdf0dc;
+        --bad: #c23030;
+        --bads: #fbe7e7;
+        --gr: #5b6677;
+        --grs: #eceff3;
+      }
+      @media (prefers-color-scheme: dark) {
+        :root {
+          --bg: #10151c;
+          --card: #171e28;
+          --ink: #e6ebf2;
+          --mut: #93a0b3;
+          --line: #273140;
+          --ac: #6ea0ff;
+          --acs: #1c2a44;
+          --ok: #4cd2a0;
+          --oks: #12342a;
+          --wa: #f0b35a;
+          --was: #3a2c12;
+          --bad: #ff8080;
+          --bads: #3a1b1b;
+          --gr: #a3aebe;
+          --grs: #222c3a;
+        }
+      }
+      * {
+        box-sizing: border-box;
+      }
+      body {
+        margin: 0;
+        background: var(--bg);
+        color: var(--ink);
+        font:
+          14px/1.45 system-ui,
+          -apple-system,
+          Segoe UI,
+          Roboto,
+          sans-serif;
+      }
+      header {
+        background: var(--card);
+        border-bottom: 1px solid var(--line);
+        padding: 10px 16px;
+        display: flex;
+        gap: 12px;
+        align-items: center;
+        flex-wrap: wrap;
+        position: sticky;
+        top: 0;
+        z-index: 5;
+      }
+      header h1 {
+        font-size: 16px;
+        margin: 0;
+        font-weight: 650;
+      }
+      header h1 span {
+        color: var(--mut);
+        font-weight: 400;
+      }
+      .sp {
+        flex: 1;
+      }
+      .pill {
+        font-size: 12px;
+        padding: 3px 10px;
+        border-radius: 99px;
+        background: var(--grs);
+        color: var(--gr);
+      }
+      .pill.on {
+        background: var(--oks);
+        color: var(--ok);
+      }
+      nav {
+        display: flex;
+        gap: 4px;
+        padding: 0 16px;
+        background: var(--card);
+        border-bottom: 1px solid var(--line);
+      }
+      nav button {
+        border: 0;
+        background: none;
+        padding: 10px 14px;
+        font: inherit;
+        color: var(--mut);
+        cursor: pointer;
+        border-bottom: 2px solid transparent;
+      }
+      nav button.on {
+        color: var(--ac);
+        border-color: var(--ac);
+        font-weight: 600;
+      }
+      main {
+        max-width: 1280px;
+        margin: 0 auto;
+        padding: 16px;
+      }
+      .kpis {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+        gap: 10px;
+        margin-bottom: 14px;
+      }
+      .kpi {
+        background: var(--card);
+        border: 1px solid var(--line);
+        border-radius: 8px;
+        padding: 10px 14px;
+      }
+      .kpi b {
+        font-size: 22px;
+        display: block;
+      }
+      .kpi span {
+        color: var(--mut);
+        font-size: 12px;
+      }
+      .bar {
+        display: flex;
+        gap: 8px;
+        flex-wrap: wrap;
+        align-items: center;
+        margin-bottom: 10px;
+      }
+      input,
+      select,
+      textarea {
+        font: inherit;
+        color: var(--ink);
+        background: var(--card);
+        border: 1px solid var(--line);
+        border-radius: 6px;
+        padding: 7px 9px;
+        min-width: 0;
+      }
+      input:focus,
+      select:focus,
+      button:focus-visible {
+        outline: 2px solid var(--ac);
+        outline-offset: 1px;
+      }
+      .bar input[type='search'] {
+        flex: 1;
+        min-width: 180px;
+      }
+      button.b {
+        font: inherit;
+        border: 1px solid var(--line);
+        background: var(--card);
+        color: var(--ink);
+        padding: 7px 12px;
+        border-radius: 6px;
+        cursor: pointer;
+      }
+      button.b:hover {
+        background: var(--grs);
+      }
+      button.p {
+        background: var(--ac);
+        color: #fff;
+        border-color: var(--ac);
+      }
+      button.p:hover {
+        background: var(--ac);
+        filter: brightness(1.1);
+      }
+      button.d {
+        color: var(--bad);
+      }
+      button:disabled {
+        opacity: 0.45;
+        cursor: not-allowed;
+      }
+      .tw {
+        background: var(--card);
+        border: 1px solid var(--line);
+        border-radius: 8px;
+        overflow: auto;
+      }
+      table {
+        border-collapse: collapse;
+        width: 100%;
+        min-width: 980px;
+      }
+      th,
+      td {
+        padding: 8px 10px;
+        border-bottom: 1px solid var(--line);
+        text-align: left;
+        white-space: nowrap;
+      }
+      th {
+        font-size: 12px;
+        color: var(--mut);
+        font-weight: 600;
+        background: var(--bg);
+        cursor: pointer;
+        user-select: none;
+        position: sticky;
+        top: 0;
+      }
+      tr:hover td {
+        background: var(--acs);
+      }
+      td.n {
+        text-align: right;
+        font-variant-numeric: tabular-nums;
+      }
+      td.m {
+        font-family: ui-monospace, Menlo, monospace;
+        font-size: 12px;
+        color: var(--mut);
+      }
+      .st {
+        font-size: 12px;
+        padding: 2px 8px;
+        border-radius: 99px;
+        display: inline-block;
+      }
+      .st.Live {
+        background: var(--oks);
+        color: var(--ok);
+      }
+      .st.Scheduled {
+        background: var(--acs);
+        color: var(--ac);
+      }
+      .st.Expired {
+        background: var(--grs);
+        color: var(--gr);
+      }
+      .st.Unverified {
+        background: var(--was);
+        color: var(--wa);
+      }
+      .act button {
+        border: 0;
+        background: none;
+        color: var(--ac);
+        cursor: pointer;
+        font: inherit;
+        padding: 2px 6px;
+      }
+      .act button.d {
+        color: var(--bad);
+      }
+      .pg {
+        display: flex;
+        gap: 8px;
+        align-items: center;
+        justify-content: space-between;
+        padding: 10px 4px;
+        color: var(--mut);
+        font-size: 13px;
+      }
+      .empty {
+        padding: 40px;
+        text-align: center;
+        color: var(--mut);
+      }
+      dialog {
+        border: 1px solid var(--line);
+        border-radius: 10px;
+        background: var(--card);
+        color: var(--ink);
+        padding: 0;
+        width: min(520px, 94vw);
+      }
+      dialog::backdrop {
+        background: #0008;
+      }
+      dialog form {
+        padding: 18px;
+      }
+      dialog h2 {
+        margin: 0 0 12px;
+        font-size: 16px;
+      }
+      .g {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 10px;
+      }
+      .g label {
+        display: flex;
+        flex-direction: column;
+        gap: 3px;
+        font-size: 12px;
+        color: var(--mut);
+      }
+      .g .w {
+        grid-column: 1/-1;
+      }
+      .err {
+        color: var(--bad);
+        font-size: 13px;
+        min-height: 18px;
+        margin-top: 8px;
+      }
+      .ft {
+        display: flex;
+        gap: 8px;
+        justify-content: flex-end;
+        margin-top: 10px;
+      }
+      #toast {
+        position: fixed;
+        bottom: 16px;
+        left: 50%;
+        transform: translateX(-50%);
+        background: #1b2430;
+        color: #fff;
+        padding: 10px 14px;
+        border-radius: 8px;
+        display: none;
+        gap: 14px;
+        align-items: center;
+        z-index: 20;
+        max-width: 92vw;
+      }
+      #toast.on {
+        display: flex;
+      }
+      #toast button {
+        background: none;
+        border: 0;
+        color: #9cc0ff;
+        cursor: pointer;
+        font: inherit;
+        font-weight: 600;
+      }
+      .log {
+        background: var(--card);
+        border: 1px solid var(--line);
+        border-radius: 8px;
+        margin-bottom: 14px;
+      }
+      .log h3 {
+        margin: 0;
+        padding: 10px 14px;
+        font-size: 14px;
+        border-bottom: 1px solid var(--line);
+      }
+      .log li {
+        list-style: none;
+        padding: 8px 14px;
+        border-bottom: 1px solid var(--line);
+        display: flex;
+        gap: 12px;
+      }
+      .log ul {
+        margin: 0;
+        padding: 0;
+      }
+      .log li:last-child {
+        border: 0;
+      }
+      .log time {
+        color: var(--mut);
+        min-width: 150px;
+        font-size: 12px;
+      }
+      pre {
+        background: var(--bg);
+        padding: 10px;
+        border-radius: 6px;
+        overflow: auto;
+        font-size: 12px;
+        max-height: 160px;
+      }
+      .note {
+        color: var(--mut);
+        font-size: 12px;
+      }
+      #pd {
+        width: min(940px, 96vw);
+        max-height: 94vh;
+        overflow: auto;
+      }
+      .pgrid {
+        display: grid;
+        grid-template-columns: minmax(240px, 330px) 1fr;
+        gap: 16px;
+      }
+      #u_map {
+        width: 100%;
+        height: auto;
+        border: 1px solid var(--line);
+        border-radius: 6px;
+        touch-action: none;
+        cursor: crosshair;
+        display: block;
+      }
+      .chk {
+        margin-top: 10px;
+        padding: 8px 10px;
+        border-radius: 6px;
+        font-size: 13px;
+        white-space: pre-line;
+      }
+      .chk.ok {
+        background: var(--oks);
+        color: var(--ok);
+      }
+      .chk.no {
+        background: var(--bads);
+        color: var(--bad);
+      }
+      textarea {
+        width: 100%;
+        resize: vertical;
+      }
+      @media (max-width: 700px) {
+        .pgrid {
+          grid-template-columns: 1fr;
+        }
+      }
+      @media (max-width: 640px) {
+        .g {
+          grid-template-columns: 1fr;
+        }
+      }
+      :root,
+      :root[data-theme] {
+        --bg: #000;
+        --card: #05090f;
+        --ink: #e6f0ff;
+        --mut: #5f7a99;
+        --line: #223249;
+        --ac: #3b6dff;
+        --acs: #0b1a3a;
+        --ok: #4cd2a0;
+        --oks: #0a2a21;
+        --wa: #ffb02e;
+        --was: #2e2209;
+        --bad: #ff7a7a;
+        --bads: #331616;
+        --gr: #8fb2d9;
+        --grs: #0b1320;
+        color-scheme: dark;
+      }
+      body {
+        font-family: ui-monospace, Menlo, Consolas, system-ui, monospace;
+        font-size: 13px;
+      }
+      button,
+      input,
+      select,
+      textarea {
+        font-family: inherit;
+        border-radius: 6px !important;
+      }
+      .card,
+      table,
+      th,
+      td {
+        border-radius: 6px;
+      }
+      button.pri,
+      .btn.pri,
+      button[class*='primary'] {
+        background: var(--ac);
+        color: #fff;
+        border-color: var(--ac);
+      }
+      /* HUD skin: matches the shopper map and route visualizer */
+    </style>
+  </head>
+  <body>
+    <header>
+      <h1>
+        ShopPlanet Admin
+        <span>· Product Management</span>
+      </h1>
+      <span class="sp"></span>
+      <span class="pill" id="conn">Connecting…</span>
+      <span class="pill" id="ver"></span>
+    </header>
+    <nav>
+      <button class="on" data-t="prod">Products</button>
+      <button data-t="pop">Pop-up displays</button>
+      <button data-t="act">Activity</button>
+    </nav>
+    <main>
+      <section id="prod">
+        <div class="kpis" id="kpis"></div>
+        <div class="bar">
+          <input
+            type="search"
+            id="q"
+            placeholder="Search product, shop or SKU"
+            aria-label="Search"
+          />
+          <select id="fl" aria-label="Level">
+            <option value="">All levels</option>
+          </select>
+          <select id="fs" aria-label="Shop">
+            <option value="">All shops</option>
+          </select>
+          <select id="ft" aria-label="Status">
+            <option value="">All statuses</option>
+            <option>Live</option>
+            <option>Scheduled</option>
+            <option>Expired</option>
+            <option>Unverified</option>
+          </select>
+        </div>
+        <div class="bar">
+          <button class="b p" id="add">+ Add product</button>
+          <button class="b" id="imp">Import CSV</button>
+          <button class="b" id="exp">Export CSV</button>
+          <span class="sp"></span>
+          <span class="note" id="selinfo"></span>
+          <button class="b" id="bmv" disabled>Move selected</button>
+          <button class="b d" id="brm" disabled>Remove selected</button>
+        </div>
+        <div class="tw">
+          <table>
+            <thead>
+              <tr>
+                <th><input type="checkbox" id="all" aria-label="Select page" /></th>
+                <th data-s="sku">SKU</th>
+                <th data-s="n">Product</th>
+                <th data-s="shop">Shop</th>
+                <th data-s="l">Level</th>
+                <th data-s="rack">Rack</th>
+                <th data-s="p">Price (₹)</th>
+                <th data-s="o">Offer</th>
+                <th data-s="st">Status</th>
+                <th data-s="ts">Updated</th>
+                <th></th>
+              </tr>
+            </thead>
+            <tbody id="tb"></tbody>
+          </table>
+          <div class="empty" id="em" hidden>No products match.</div>
+        </div>
+        <div class="pg">
+          <span id="pi"></span>
+          <span>
+            <button class="b" id="pp">Prev</button>
+            <button class="b" id="pn">Next</button>
+          </span>
+        </div>
+      </section>
+      <section id="pop" hidden>
+        <div class="bar">
+          <button class="b p" id="pnew">+ New pop-up display</button>
+          <span class="note">
+            A pop-up is a temporary stall on a hallway (for example festival sweets by the door). It
+            is checked for safety before it goes live, appears on the map only between its dates,
+            and ends by itself.
+          </span>
+        </div>
+        <div class="log">
+          <h3>Published pop-ups</h3>
+          <div class="tw">
+            <table style="min-width: 640px"><tbody id="pl"></tbody></table>
+          </div>
+        </div>
+        <div class="log">
+          <h3>Drafts (not visible to shoppers)</h3>
+          <div class="tw">
+            <table style="min-width: 640px"><tbody id="dl"></tbody></table>
+          </div>
+        </div>
+      </section>
+      <section id="act" hidden>
+        <div class="log">
+          <h3>Change history</h3>
+          <ul id="lg"></ul>
+        </div>
+        <div class="log">
+          <h3>Inventory webhook feed</h3>
+          <ul id="wh"></ul>
+        </div>
+        <div class="log">
+          <h3>Send a test inventory webhook</h3>
+          <form id="wf" style="padding: 14px" class="g">
+            <label>
+              Product
+              <select id="wp"></select>
+            </label>
+            <label>
+              New rack
+              <select id="wr"></select>
+            </label>
+            <div class="w ft"><button class="b p">POST /api/webhooks/ims</button></div>
+            <pre class="w" id="wo" hidden></pre>
+          </form>
+        </div>
+      </section>
+    </main>
+    <dialog id="dg"><form method="dialog" id="df"></form></dialog>
+    <div id="toast">
+      <span id="tm"></span>
+      <button id="tu">Undo</button>
+    </div>
+    <script src="js/data.js"></script>
+    <script src="js/navmesh.js"></script>
+    <script src="js/safety.js"></script>
+    <dialog id="pd"><form method="dialog" id="pf" style="padding: 16px"></form></dialog>
+    <script>
+      /* Admin console: edits the same shared state that the phones read (GET/PUT /api/state), so every change goes live on every open phone. */
+      const $ = (s) => document.querySelector(s),
+        esc = (s) =>
+          String(s).replace(
+            /[&<>"]/g,
+            (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c],
+          );
+      const barcode = (n) =>
+          'EAN-89' +
+          [...n]
+            .reduce((a, c) => (a * 31 + c.charCodeAt(0)) % 1e9, 7)
+            .toString()
+            .padStart(9, '0'),
+        rackQR = (l, i) => 'RACK-L' + (l + 1) + '-S' + i;
+      const LIFT = STORES.findIndex((s) => /Elevator/.test(s.name)),
+        KEY = 'shopplanet.layout',
+        CID = 'adm' + Math.random().toString(36).slice(2, 7),
+        PS = 25;
+      let ST = { v: 1, ovr: {}, blk: [], log: [], unv: {}, prep: {}, reports: {} },
+        LIVE = false,
+        UNDO = null,
+        HOOKS = [],
+        sel = new Set(),
+        sort = { k: 'ts', d: -1 },
+        page = 0,
+        devices = 0;
+      const norm = (s) =>
+        Object.assign({ v: 1, ovr: {}, blk: [], log: [], unv: {}, prep: {}, reports: {} }, s || {});
+      const raw = (l, i) => ST.ovr[l + ':' + i] || tenant0(l, i),
+        today = () => new Date().toLocaleDateString('en-CA'),
+        key = (l, i, n) => l + ':' + i + ':' + n;
+      const shops = (l) => STORES.map((_, i) => i).filter((i) => i !== LIFT && !raw(l, i).amenity);
+      const status = (l, i, p) =>
+        ST.unv[key(l, i, p.n)]
+          ? 'Unverified'
+          : p.from && p.from > today()
+            ? 'Scheduled'
+            : p.to && p.to < today()
+              ? 'Expired'
+              : 'Live';
+      function rows() {
+        const r = [];
+        for (let l = 0; l < LEVELS; l++)
+          for (const i of shops(l)) {
+            const s = raw(l, i);
+            s.prods.forEach((p) =>
+              r.push({
+                l,
+                i,
+                shop: s.name,
+                n: p.n,
+                p: p.p,
+                o: p.b === 'o' ? p.o : 0,
+                tag: p.b,
+                ts: p.ts || 0,
+                from: p.from,
+                to: p.to,
+                sku: barcode(p.n),
+                rack: rackQR(l, i),
+                st: status(l, i, p),
+                k: key(l, i, p.n),
+              }),
+            );
+          }
+        return r;
+      }
+      const fmt = (t) =>
+        t ? new Date(t).toLocaleString([], { dateStyle: 'medium', timeStyle: 'short' }) : '—';
+      /* ---------- data access ---------- */
+      async function load() {
+        try {
+          const r = await fetch('/api/state', { cache: 'no-store' });
+          if (!r.ok) throw 0;
+          const j = await r.json();
+          LIVE = true;
+          if (j.state) ST = norm(j.state);
+        } catch (e) {
+          LIVE = false;
+          try {
+            const d = JSON.parse(localStorage.getItem(KEY) || 'null');
+            if (d) ST = norm(d);
+          } catch (x) {}
+        }
+      }
+      async function save() {
+        ST.v = (ST.v || 1) + 1;
+        if (LIVE) {
+          const r = await fetch('/api/state', {
+            method: 'PUT',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ from: CID, state: ST }),
+          });
+          if (!r.ok) {
+            let m = 'Server rejected the change';
+            try {
+              const j = await r.json();
+              if (j.details) m = 'Safety check failed:\n• ' + j.details.join('\n• ');
+              else if (j.error) m = j.error;
+            } catch (e) {}
+            throw new Error(m);
+          }
+        } else {
+          try {
+            localStorage.setItem(
+              KEY,
+              JSON.stringify({ v: ST.v, ovr: ST.ovr, blk: ST.blk, log: ST.log }),
+            );
+            new BroadcastChannel('shopplanet').postMessage({
+              v: ST.v,
+              ovr: ST.ovr,
+              blk: ST.blk,
+              log: ST.log,
+            });
+          } catch (e) {}
+        }
+      }
+      async function mutate(fn, msg) {
+        if (LIVE) {
+          const r = await fetch('/api/state', { cache: 'no-store' });
+          const j = await r.json();
+          if (j.state) ST = norm(j.state);
+        }
+        const before = JSON.stringify(ST);
+        const own = (l, i) => {
+          const k = l + ':' + i;
+          if (!ST.ovr[k]) {
+            const t = raw(l, i);
+            ST.ovr[k] = { ...t, prods: t.prods.map((p) => ({ ...p })) };
+          }
+          return ST.ovr[k];
+        };
+        fn(own);
+        ST.log.unshift({ t: Date.now(), m: 'Admin: ' + msg });
+        ST.log.length = Math.min(ST.log.length, 30);
+        try {
+          await save();
+          UNDO = before;
+          toast(msg);
+        } catch (e) {
+          await load();
+          alert(e.message || 'Could not save');
+        }
+        render();
+      }
+      async function undo() {
+        if (!UNDO) return;
+        const prev = JSON.parse(UNDO);
+        prev.v = ST.v;
+        prev.log = [{ t: Date.now(), m: 'Admin: undid last change' }]
+          .concat(prev.log || [])
+          .slice(0, 30);
+        ST = prev;
+        UNDO = null;
+        try {
+          await save();
+        } catch (e) {
+          await load();
+        }
+        $('#toast').classList.remove('on');
+        render();
+      }
+      let tt;
+      function toast(m) {
+        $('#tm').textContent = m;
+        $('#tu').style.display = UNDO ? '' : 'none';
+        $('#toast').classList.add('on');
+        clearTimeout(tt);
+        tt = setTimeout(() => $('#toast').classList.remove('on'), 7000);
+      }
+      $('#tu').onclick = undo;
+      /* ---------- render ---------- */
+      function filtered() {
+        const q = $('#q').value.trim().toLowerCase(),
+          fl = $('#fl').value,
+          fs = $('#fs').value,
+          ft = $('#ft').value;
+        let r = rows().filter(
+          (x) =>
+            (!q || (x.n + ' ' + x.shop + ' ' + x.sku).toLowerCase().includes(q)) &&
+            (fl === '' || x.l == fl) &&
+            (fs === '' || x.shop === fs) &&
+            (!ft || x.st === ft),
+        );
+        const k = sort.k;
+        r.sort((a, b) => (a[k] > b[k] ? 1 : a[k] < b[k] ? -1 : 0) * sort.d);
+        return r;
+      }
+      function render() {
+        const all = rows(),
+          r = filtered(),
+          pages = Math.max(1, Math.ceil(r.length / PS));
+        page = Math.min(page, pages - 1);
+        const cnt = (s) => all.filter((x) => x.st === s).length;
+        $('#kpis').innerHTML = [
+          ['Total products', all.length],
+          ['Live today', cnt('Live')],
+          ['Scheduled', cnt('Scheduled')],
+          ['Expired', cnt('Expired')],
+          ['Unverified (shopper flags)', cnt('Unverified')],
+          ['Shops', LEVELS * shops(0).length],
+        ]
+          .map(([a, b]) => `<div class="kpi"><b>${b}</b><span>${a}</span></div>`)
+          .join('');
+        const rs = r.slice(page * PS, page * PS + PS);
+        $('#tb').innerHTML = rs
+          .map(
+            (x) =>
+              `<tr><td><input type="checkbox" data-k="${esc(x.k)}" ${sel.has(x.k) ? 'checked' : ''} aria-label="Select ${esc(x.n)}"></td><td class="m">${x.sku}</td><td><b>${esc(x.n)}</b></td><td>${esc(x.shop)}</td><td>L${x.l + 1}</td><td class="m">${x.rack}</td><td class="n">${x.p.toLocaleString('en-IN')}</td><td class="n">${x.o ? x.o + '%' : '—'}</td><td><span class="st ${x.st}">${x.st}</span>${x.from || x.to ? `<div class="note">${x.from || '…'} → ${x.to || '…'}</div>` : ''}</td><td class="note">${fmt(x.ts)}</td><td class="act"><button data-a="e" data-k="${esc(x.k)}">Edit</button><button data-a="m" data-k="${esc(x.k)}">Move</button><button class="d" data-a="r" data-k="${esc(x.k)}">Remove</button></td></tr>`,
+          )
+          .join('');
+        $('#em').hidden = !!rs.length;
+        $('#pi').textContent = r.length
+          ? `Showing ${page * PS + 1}–${page * PS + rs.length} of ${r.length}`
+          : '';
+        $('#pp').disabled = page === 0;
+        $('#pn').disabled = page >= pages - 1;
+        sel = new Set([...sel].filter((k) => all.some((x) => x.k === k)));
+        $('#selinfo').textContent = sel.size ? sel.size + ' selected' : '';
+        $('#bmv').disabled = $('#brm').disabled = !sel.size;
+        $('#all').checked = rs.length > 0 && rs.every((x) => sel.has(x.k));
+        $('#conn').textContent = LIVE
+          ? '● Live · ' + devices + ' device' + (devices === 1 ? '' : 's')
+          : 'Local mode · no server';
+        $('#conn').className = 'pill' + (LIVE ? ' on' : '');
+        $('#ver').textContent = 'Map v' + ST.v;
+        renderPop();
+        $('#lg').innerHTML =
+          (ST.log || [])
+            .map((x) => `<li><time>${fmt(x.t)}</time><span>${esc(x.m)}</span></li>`)
+            .join('') || '<li>No changes yet.</li>';
+        $('#wh').innerHTML =
+          HOOKS.map(
+            (h) =>
+              `<li><time>${fmt(h.at)}</time><span>${esc(h.sku)} → ${esc(h.rack)} · ${esc(h.source)} · <b>${esc(h.status)}</b></span></li>`,
+          ).join('') || '<li>No webhooks received.</li>';
+        const ap = all.slice().sort((a, b) => a.n.localeCompare(b.n));
+        $('#wp').innerHTML = ap
+          .map(
+            (x) => `<option value="${esc(x.n)}">${esc(x.n)} (${esc(x.shop)}, L${x.l + 1})</option>`,
+          )
+          .join('');
+        $('#wr').innerHTML = locOpts();
+      }
+      function locOpts(sel2) {
+        let h = '';
+        for (let l = 0; l < LEVELS; l++)
+          for (const i of shops(l))
+            h += `<option value="${l}:${i}" ${sel2 === l + ':' + i ? 'selected' : ''}>L${l + 1} · ${esc(raw(l, i).name)}</option>`;
+        return h;
+      }
+      function fillFilters() {
+        $('#fl').innerHTML =
+          '<option value="">All levels</option>' +
+          Array.from(
+            { length: LEVELS },
+            (_, l) => `<option value="${l}">Level ${l + 1}</option>`,
+          ).join('');
+        const names = [...new Set(shops(0).concat(shops(1), shops(2)))].sort((a, b) =>
+          raw(0, a).name.localeCompare(raw(0, b).name),
+        );
+        $('#fs').innerHTML = '<option value="">All shops</option>';
+      }
+      /* ---------- dialogs ---------- */
+      const dg = $('#dg'),
+        df = $('#df');
+      function ask(title, body, okLabel, onOk, danger) {
+        df.innerHTML = `<h2>${title}</h2>${body}<div class="err" id="er"></div><div class="ft"><button class="b" value="x" formnovalidate>Cancel</button><button class="b ${danger ? 'd' : 'p'}" id="ok" type="button">${okLabel}</button></div>`;
+        $('#ok').onclick = async () => {
+          const e = await onOk();
+          if (e) $('#er').textContent = e;
+          else dg.close();
+        };
+        dg.showModal();
+      }
+      const find = (k) => {
+        const [l, i, ...n] = k.split(':');
+        return { l: +l, i: +i, n: n.join(':') };
+      };
+      function form(x) {
+        const p = x || {};
+        return `<div class="g"><label class="w">Shop<select id="fsh" ${x ? 'disabled' : ''}>${locOpts(x ? x.l + ':' + x.i : '')}</select></label>
+<label class="w">Product name<input id="fn" maxlength="40" value="${esc(p.n || '')}"></label>
+<label>Price (₹)<input id="fp" type="number" min="1" max="999999" step="1" value="${p.p || ''}"></label>
+<label>Tag<select id="fg"><option value="t" ${p.b === 't' ? 'selected' : ''}>Trending</option><option value="b" ${p.b === 'b' ? 'selected' : ''}>Best seller</option><option value="o" ${p.b === 'o' ? 'selected' : ''}>Offer</option></select></label>
+<label>Offer % (if Offer)<input id="fo" type="number" min="1" max="90" value="${p.o || ''}"></label><span></span>
+<label>Show from<input id="ff" type="date" value="${p.from || ''}"></label><label>Show until<input id="fu" type="date" value="${p.to || ''}"></label></div>`;
+      }
+      function readForm() {
+        const n = $('#fn').value.trim(),
+          pr = +$('#fp').value,
+          g = $('#fg').value,
+          o = +$('#fo').value,
+          f = $('#ff').value,
+          u = $('#fu').value;
+        if (n.length < 2) return { e: 'Product name must be at least 2 characters.' };
+        if (!Number.isInteger(pr) || pr < 1 || pr > 999999)
+          return { e: 'Price must be a whole number from 1 to 999999.' };
+        if (g === 'o' && !(o >= 1 && o <= 90)) return { e: 'Offer % must be between 1 and 90.' };
+        if (f && u && u < f) return { e: 'End date is before the start date.' };
+        const p = { n, p: pr, b: g, o: g === 'o' ? o : 0 };
+        if (f) p.from = f;
+        if (u) p.to = u;
+        return { p };
+      }
+      $('#add').onclick = () =>
+        ask('Add product', form(), 'Add product', async () => {
+          const [l, i] = $('#fsh').value.split(':').map(Number),
+            r = readForm();
+          if (r.e) return r.e;
+          if (raw(l, i).prods.some((x) => x.n.toLowerCase() === r.p.n.toLowerCase()))
+            return 'This shop already has that product.';
+          r.p.ts = Date.now();
+          await mutate(
+            (own) => {
+              const o = own(l, i);
+              if (o.prods.some((x) => x.n.toLowerCase() === r.p.n.toLowerCase())) return;
+              o.prods.push(r.p);
+            },
+            `Added ${r.p.n} to ${raw(l, i).name} (L${l + 1})`,
+          );
+        });
+      function removeKeys(ks) {
+        mutate(
+          (own) => {
+            ks.forEach((k) => {
+              const { l, i, n } = find(k),
+                o = own(l, i),
+                ix = o.prods.findIndex((p) => p.n === n);
+              if (ix >= 0) {
+                o.prods.splice(ix, 1);
+                delete ST.unv[k];
+                delete ST.prep[k];
+              }
+            });
+          },
+          ks.length === 1 ? `Removed ${find(ks[0]).n}` : `Removed ${ks.length} products`,
+        );
+      }
+      function moveKeys(ks, to) {
+        const [tl, ti] = to.split(':').map(Number);
+        return mutate(
+          (own) => {
+            ks.forEach((k) => {
+              const { l, i, n } = find(k);
+              if (l === tl && i === ti) return;
+              const o = own(l, i),
+                ix = o.prods.findIndex((p) => p.n === n),
+                t = own(tl, ti);
+              if (ix < 0 || t.prods.some((p) => p.n.toLowerCase() === n.toLowerCase())) return;
+              const p = o.prods.splice(ix, 1)[0];
+              p.ts = Date.now();
+              t.prods.push(p);
+              delete ST.unv[k];
+              delete ST.prep[k];
+            });
+          },
+          ks.length === 1
+            ? `Moved ${find(ks[0]).n} to ${raw(tl, ti).name} (L${tl + 1})`
+            : `Moved ${ks.length} products to ${raw(tl, ti).name} (L${tl + 1})`,
+        );
+      }
+      function rowAct(a, k) {
+        const { l, i, n } = find(k),
+          p = raw(l, i).prods.find((x) => x.n === n);
+        if (!p) return;
+        if (a === 'r')
+          ask(
+            'Remove product',
+            `<p>Remove <b>${esc(n)}</b> from ${esc(raw(l, i).name)} (L${l + 1})? It disappears from every shopper's map. You can undo right after.</p>`,
+            'Remove',
+            () => removeKeys([k]),
+            true,
+          );
+        if (a === 'm')
+          ask(
+            'Move product',
+            `<p>Move <b>${esc(n)}</b> to:</p><label class="g"><select class="w" id="mt">${locOpts(l + ':' + i)}</select></label>`,
+            'Move',
+            async () => {
+              const t = $('#mt').value;
+              if (t === l + ':' + i) return 'Pick a different shop.';
+              const [a2, b2] = t.split(':').map(Number);
+              if (raw(a2, b2).prods.some((x) => x.n.toLowerCase() === n.toLowerCase()))
+                return 'That shop already has this product.';
+              await moveKeys([k], t);
+            },
+          );
+        if (a === 'e')
+          ask('Edit product', form({ ...p, l, i }), 'Save changes', async () => {
+            const r = readForm();
+            if (r.e) return r.e;
+            if (
+              r.p.n.toLowerCase() !== n.toLowerCase() &&
+              raw(l, i).prods.some((x) => x.n.toLowerCase() === r.p.n.toLowerCase())
+            )
+              return 'This shop already has that product.';
+            await mutate((own) => {
+              const o = own(l, i),
+                ix = o.prods.findIndex((x) => x.n === n);
+              if (ix < 0) return;
+              const q = { ...r.p, ts: Date.now() };
+              o.prods[ix] = q;
+              if (q.n !== n) {
+                delete ST.unv[k];
+                delete ST.prep[k];
+              }
+            }, `Edited ${r.p.n}`);
+          });
+      }
+      $('#tb').onclick = (e) => {
+        const b = e.target.closest('button[data-a]');
+        if (b) rowAct(b.dataset.a, b.dataset.k);
+        const c = e.target.closest('input[data-k]');
+        if (c) {
+          c.checked ? sel.add(c.dataset.k) : sel.delete(c.dataset.k);
+          render();
+        }
+      };
+      $('#all').onchange = (e) => {
+        const r = filtered().slice(page * PS, page * PS + PS);
+        r.forEach((x) => (e.target.checked ? sel.add(x.k) : sel.delete(x.k)));
+        render();
+      };
+      $('#brm').onclick = () =>
+        ask(
+          'Remove selected',
+          `<p>Remove <b>${sel.size}</b> products from the store? You can undo right after.</p>`,
+          'Remove all',
+          () => {
+            removeKeys([...sel]);
+            sel.clear();
+          },
+          true,
+        );
+      $('#bmv').onclick = () =>
+        ask(
+          'Move selected',
+          `<p>Move <b>${sel.size}</b> products to:</p><label class="g"><select class="w" id="mt">${locOpts()}</select></label>`,
+          'Move',
+          async () => {
+            await moveKeys([...sel], $('#mt').value);
+            sel.clear();
+          },
+        );
+      /* ---------- CSV ---------- */
+      const csvq = (s) => (/[",\n]/.test(s) ? '"' + s.replace(/"/g, '""') + '"' : s);
+      $('#exp').onclick = () => {
+        const L = ['level,shop,product,price,tag,start,end'].concat(
+          filtered().map((x) =>
+            [x.l + 1, x.shop, x.n, x.p, x.tag === 'o' ? 'o' + x.o : x.tag, x.from || '', x.to || '']
+              .map((v) => csvq(String(v)))
+              .join(','),
+          ),
+        );
+        const a = document.createElement('a');
+        a.href = URL.createObjectURL(new Blob([L.join('\n')], { type: 'text/csv' }));
+        a.download = 'shopplanet-products-' + today() + '.csv';
+        a.click();
+      };
+      function parseCSV(t) {
+        const out = [];
+        let r = [],
+          c = '',
+          q = false;
+        for (let i = 0; i < t.length; i++) {
+          const ch = t[i];
+          if (q) {
+            if (ch == '"') {
+              if (t[i + 1] == '"') {
+                c += '"';
+                i++;
+              } else q = false;
+            } else c += ch;
+          } else if (ch == '"') q = true;
+          else if (ch == ',') {
+            r.push(c);
+            c = '';
+          } else if (ch == '\n' || ch == '\r') {
+            if (ch == '\r' && t[i + 1] == '\n') i++;
+            r.push(c);
+            c = '';
+            if (r.some((x) => x.trim())) out.push(r);
+            r = [];
+          } else c += ch;
+        }
+        r.push(c);
+        if (r.some((x) => x.trim())) out.push(r);
+        return out;
+      }
+      $('#imp').onclick = () => {
+        ask(
+          'Import products from CSV',
+          `<p class="note">Columns: level, shop, product, price, tag (t, b or o20), start, end. Existing products with the same name in the same shop are updated.</p><input type="file" id="fi" accept=".csv,text/csv" class="w"><pre id="pv" hidden></pre>`,
+          'Apply valid rows',
+          async () => {
+            if (!window.IMP || !IMP.ok.length)
+              return 'Choose a CSV file with at least one valid row.';
+            const ok = IMP.ok;
+            IMP = null;
+            await mutate((own) => {
+              ok.forEach((r) => {
+                const o = own(r.l, r.i),
+                  ix = o.prods.findIndex((p) => p.n.toLowerCase() === r.p.n.toLowerCase());
+                r.p.ts = Date.now();
+                if (ix >= 0) o.prods[ix] = r.p;
+                else o.prods.push(r.p);
+              });
+            }, `Imported ${ok.length} product rows from CSV`);
+          },
+        );
+        window.IMP = null;
+        $('#fi').onchange = async (e) => {
+          const f = e.target.files[0];
+          if (!f) return;
+          const rs = parseCSV(await f.text());
+          const hd = rs.shift().map((x) => x.trim().toLowerCase());
+          const ix = (n) => hd.indexOf(n);
+          const need = ['level', 'shop', 'product', 'price'];
+          const miss = need.filter((n) => ix(n) < 0);
+          const pv = $('#pv');
+          pv.hidden = false;
+          if (miss.length) {
+            pv.textContent = 'Missing columns: ' + miss.join(', ');
+            IMP = null;
+            return;
+          }
+          const ok = [],
+            bad = [];
+          rs.forEach((r, n) => {
+            const g = (c) => (r[ix(c)] || '').trim(),
+              l = +g('level') - 1,
+              name = g('shop').toLowerCase(),
+              i =
+                Number.isInteger(l) && l >= 0 && l < LEVELS
+                  ? shops(l).find((j) => raw(l, j).name.toLowerCase() === name)
+                  : undefined;
+            const pn = g('product'),
+              pr = +g('price'),
+              tg = (g('tag') || 't').toLowerCase(),
+              m = /^(t|b|o(\d{1,2}))$/.exec(tg),
+              fr = g('start'),
+              to = g('end'),
+              row = 'Row ' + (n + 2) + ': ';
+            if (i === undefined) return bad.push(row + 'unknown level/shop');
+            if (pn.length < 2) return bad.push(row + 'product name too short');
+            if (!Number.isInteger(pr) || pr < 1) return bad.push(row + 'invalid price');
+            if (!m) return bad.push(row + 'invalid tag "' + tg + '"');
+            if (m[2] && (+m[2] < 1 || +m[2] > 90)) return bad.push(row + 'offer % out of range');
+            if ((fr && !/^\d{4}-\d\d-\d\d$/.test(fr)) || (to && !/^\d{4}-\d\d-\d\d$/.test(to)))
+              return bad.push(row + 'dates must be YYYY-MM-DD');
+            if (fr && to && to < fr) return bad.push(row + 'end before start');
+            const p = { n: pn, p: pr, b: m[1][0], o: m[2] ? +m[2] : 0 };
+            if (fr) p.from = fr;
+            if (to) p.to = to;
+            ok.push({ l, i, p });
+          });
+          IMP = { ok };
+          pv.textContent =
+            `${ok.length} valid row(s), ${bad.length} rejected.` +
+            (bad.length ? '\n' + bad.slice(0, 8).join('\n') + (bad.length > 8 ? '\n…' : '') : '');
+        };
+      };
+      /* ---------- webhook test + live events ---------- */
+      $('#wf').onsubmit = async (e) => {
+        e.preventDefault();
+        if (!LIVE) return alert('Needs the live server (node server.js).');
+        const n = $('#wp').value,
+          [l, i] = $('#wr').value.split(':').map(Number),
+          body = { event: 'MOVE', sku: barcode(n), rack: rackQR(l, i), source: 'admin-test' };
+        const r = await fetch('/api/webhooks/ims', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify(body),
+          }),
+          j = await r.json();
+        const o = $('#wo');
+        o.hidden = false;
+        o.textContent =
+          'POST /api/webhooks/ims → ' +
+          r.status +
+          ' ' +
+          JSON.stringify(j) +
+          '\n' +
+          JSON.stringify(body);
+      };
+      async function pollHooks() {
+        try {
+          HOOKS = await (await fetch('/api/webhooks', { cache: 'no-store' })).json();
+          render();
+        } catch (e) {}
+      }
+      async function ack(id, result) {
+        try {
+          await fetch('/api/webhooks/ack', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ id, result }),
+          });
+        } catch (e) {}
+      }
+      async function applyHook(h) {
+        const m = /^RACK-L(\d)-S(\d+)$/.exec(h.rack);
+        if (!m) return ack(h.id, 'not-found');
+        const tl = +m[1] - 1,
+          ti = +m[2];
+        if (tl < 0 || tl >= LEVELS || ti === LIFT || !shops(tl).includes(ti))
+          return ack(h.id, 'not-found');
+        let src = null;
+        for (let l = 0; l < LEVELS && !src; l++)
+          for (const i of shops(l)) {
+            const ix = raw(l, i).prods.findIndex((p) => barcode(p.n) === h.sku);
+            if (ix >= 0 && !(l === tl && i === ti)) {
+              src = [l, i, raw(l, i).prods[ix].n];
+              break;
+            }
+          }
+        if (!src) return ack(h.id, 'not-found');
+        await moveKeys([key(src[0], src[1], src[2])], tl + ':' + ti);
+        ack(h.id, 'moved');
+        pollHooks();
+      }
+      function connect() {
+        const es = new EventSource('/api/events?cid=' + CID);
+        es.addEventListener('hello', (e) => JSON.parse(e.data).pending.forEach(applyHook));
+        es.addEventListener('clients', (e) => {
+          devices = JSON.parse(e.data).n;
+          render();
+        });
+        es.addEventListener('state', (e) => {
+          const m = JSON.parse(e.data);
+          if (m.from === CID) return;
+          ST = norm(m.state);
+          render();
+        });
+        es.addEventListener('webhook', (e) => {
+          const h = JSON.parse(e.data);
+          if (h.to === CID) applyHook(h);
+          else pollHooks();
+        });
+        es.addEventListener('hooks', pollHooks);
+        es.onerror = () => {
+          $('#conn').textContent = 'Reconnecting…';
+          $('#conn').className = 'pill';
+        };
+      }
+
+      /* ---------- Pop-up displays: draft -> safety check -> publish -> auto-expire ---------- */
+      const PB = (() => {
+        let a = 1e9,
+          b = 1e9,
+          c = 0,
+          d = 0;
+        ZONES.forEach((z) => {
+          a = Math.min(a, z[1]);
+          b = Math.min(b, z[2]);
+          c = Math.max(c, z[3]);
+          d = Math.max(d, z[4]);
+        });
+        STORES.forEach((s) => {
+          a = Math.min(a, s.r[0]);
+          b = Math.min(b, s.r[1]);
+          c = Math.max(c, s.r[2]);
+          d = Math.max(d, s.r[3]);
+        });
+        return [a - 10, b - 10, c + 10, d + 10];
+      })();
+      const bstat = (b) =>
+        b[5] && b[5] > today() ? 'Scheduled' : b[6] && b[6] < today() ? 'Expired' : 'Live';
+      const popProds = (id) => {
+        let n = 0;
+        for (let l = 0; l < LEVELS; l++)
+          for (const i of shops(l)) n += raw(l, i).prods.filter((p) => p.pop === id).length;
+        return n;
+      };
+      function renderPop() {
+        const P = (ST.blk || []).filter((b) => b[7]),
+          D = ST.drafts || [];
+        $('#pl').innerHTML =
+          P.map(
+            (b) =>
+              `<tr><td><b>${esc(b[7])}</b></td><td>Level ${b[4] + 1}</td><td class="note">${b[5] || 'now'} → ${b[6] || 'no end date'}</td><td><span class="st ${bstat(b) === 'Live' ? 'Live' : bstat(b) === 'Scheduled' ? 'Scheduled' : 'Expired'}">${bstat(b)}</span></td><td>${popProds(b[8])} product(s)</td><td class="act"><button data-p="end" data-id="${esc(b[8])}" class="d">End now</button></td></tr>`,
+          ).join('') || '<tr><td class="empty">No pop-up displays published.</td></tr>';
+        $('#dl').innerHTML =
+          D.map(
+            (d) =>
+              `<tr><td><b>${esc(d.label || '(unnamed)')}</b></td><td>Level ${d.level + 1}</td><td class="note">${d.from || 'now'} → ${d.to || 'no end date'}</td><td class="act"><button data-p="open" data-id="${esc(d.id)}">Open</button><button class="d" data-p="del" data-id="${esc(d.id)}">Delete</button></td></tr>`,
+          ).join('') || '<tr><td class="empty">No drafts.</td></tr>';
+      }
+      $('#pop').onclick = (e) => {
+        const b = e.target.closest('button[data-p]');
+        if (!b) return;
+        const id = b.dataset.id;
+        if (b.dataset.p === 'open') openPop((ST.drafts || []).find((d) => d.id === id));
+        if (b.dataset.p === 'del')
+          mutate(() => {
+            ST.drafts = (ST.drafts || []).filter((d) => d.id !== id);
+          }, 'Deleted a pop-up draft');
+        if (b.dataset.p === 'end')
+          ask(
+            'End pop-up display',
+            `<p>Remove this stall and its products from every shopper's map now? (It also ends by itself on its end date.)</p>`,
+            'End now',
+            () => {
+              mutate((own) => {
+                ST.blk = (ST.blk || []).filter((x) => x[8] !== id);
+                for (let l = 0; l < LEVELS; l++)
+                  for (const i of shops(l)) {
+                    if (raw(l, i).prods.some((p) => p.pop === id)) {
+                      const w = own(l, i);
+                      w.prods = w.prods.filter((p) => p.pop !== id);
+                    }
+                  }
+              }, 'Ended a pop-up display');
+            },
+            true,
+          );
+      };
+      $('#pnew').onclick = () => openPop(null);
+      function parseProds(t) {
+        const out = [],
+          errs = [];
+        t.split('\n')
+          .map((x) => x.trim())
+          .filter(Boolean)
+          .forEach((ln, n) => {
+            const [nm, pr, tg] = ln.split(',').map((x) => x.trim());
+            const m = /^(t|b|o(\d{1,2}))$/i.exec(tg || 't'),
+              p = +pr;
+            if (!nm || nm.length < 2) errs.push('Product line ' + (n + 1) + ': name too short');
+            else if (!Number.isInteger(p) || p < 1)
+              errs.push('Product line ' + (n + 1) + ': price must be a whole number');
+            else if (!m) errs.push('Product line ' + (n + 1) + ': tag must be t, b or o20');
+            else if (m[2] && (+m[2] < 1 || +m[2] > 90))
+              errs.push('Product line ' + (n + 1) + ': offer must be 1-90');
+            else out.push({ n: nm, p, b: m[1][0].toLowerCase(), o: m[2] ? +m[2] : 0 });
+          });
+        return { out, errs };
+      }
+      function openPop(d) {
+        const D = Object.assign(
+          {
+            id: 'pu' + Date.now().toString(36),
+            label: '',
+            level: 0,
+            rect: [500, 222, 540, 242],
+            from: today(),
+            to: '',
+            host: null,
+            prods: '',
+          },
+          d || {},
+        );
+        const R = D.rect.slice(),
+          U = (id) => $('#' + id),
+          map = () => U('u_map');
+        const lvOpts = Array.from(
+          { length: LEVELS },
+          (_, l) =>
+            `<option value="${l}" ${l === D.level ? 'selected' : ''}>Level ${l + 1}</option>`,
+        ).join('');
+        $('#pf').innerHTML =
+          `<h2>${d ? 'Edit' : 'New'} pop-up display</h2><div class="pgrid"><div><svg id="u_map" viewBox="${PB.join(' ')}"></svg><div class="note">Drag on the map to place the stall (blue). Amber = other pop-ups, red = blocked aisles, green dot = main entrance.</div></div>
+ <div><div class="g"><label class="w">Display name<input id="u_name" maxlength="30" value="${esc(D.label)}" placeholder="Festival Sweets"></label>
+ <label>Level<select id="u_lv">${lvOpts}</select></label><label>Host shop (products are listed here)<select id="u_host"></select></label>
+ <label>Show from<input id="u_from" type="date" value="${D.from || ''}"></label><label>Show until<input id="u_to" type="date" value="${D.to || ''}"></label>
+ <label>X<input id="u_x" type="number"></label><label>Y<input id="u_y" type="number"></label><label>Width<input id="u_w" type="number"></label><label>Height<input id="u_h" type="number"></label>
+ <label class="w">Products, one per line: name, price, tag (t, b or o20)<textarea id="u_prods" rows="4" placeholder="Kaju Katli, 650, o10&#10;Mysore Pak, 480">${esc(D.prods)}</textarea></label></div></div></div>
+ <div class="chk" id="u_chk"></div><div class="ft"><button class="b" value="x" formnovalidate>Cancel</button><button class="b" type="button" id="u_sd">Save draft</button><button class="b p" type="button" id="u_pub">Publish</button></div>`;
+        const lv = () => +U('u_lv').value;
+        const nearest = () => {
+          const c = [(R[0] + R[2]) / 2, (R[1] + R[3]) / 2];
+          let b = null,
+            bd = 1e9;
+          shops(lv()).forEach((i) => {
+            const s = STORES[i],
+              q = Math.hypot(s.lab[0] - c[0], s.lab[1] - c[1]);
+            if (q < bd) {
+              bd = q;
+              b = i;
+            }
+          });
+          return b;
+        };
+        const fillHost = (pref) => {
+          U('u_host').innerHTML = shops(lv())
+            .map((i) => `<option value="${i}">${esc(raw(lv(), i).name)}</option>`)
+            .join('');
+          U('u_host').value = pref != null && shops(lv()).includes(+pref) ? pref : nearest();
+        };
+        fillHost(D.host);
+        const sync = () => {
+          [U('u_x').value, U('u_y').value, U('u_w').value, U('u_h').value] = [
+            R[0],
+            R[1],
+            R[2] - R[0],
+            R[3] - R[1],
+          ];
+        };
+        const draw = (ok) => {
+          const l = lv();
+          let h = `<rect x="${PB[0]}" y="${PB[1]}" width="${PB[2] - PB[0]}" height="${PB[3] - PB[1]}" fill="var(--bg)"/>`;
+          ZONES.forEach(
+            (z) =>
+              (h += `<rect x="${z[1]}" y="${z[2]}" width="${z[3] - z[1]}" height="${z[4] - z[2]}" fill="var(--acs)"/>`),
+          );
+          OBS.forEach(
+            (o) =>
+              (h += `<rect x="${o[0]}" y="${o[1]}" width="${o[2] - o[0]}" height="${o[3] - o[1]}" fill="var(--line)"/>`),
+          );
+          STORES.forEach(
+            (s) =>
+              (h += `<rect x="${s.r[0]}" y="${s.r[1]}" width="${s.r[2] - s.r[0]}" height="${s.r[3] - s.r[1]}" fill="var(--grs)" stroke="var(--line)"/><text x="${s.lab[0]}" y="${s.lab[1] + 2}" font-size="6.5" text-anchor="middle" fill="var(--mut)">${esc(raw(l, s.id).name.slice(0, 13))}</text>`),
+          );
+          (ST.blk || [])
+            .filter((b) => b[8] !== D.id && (b[4] === undefined || b[4] < 0 || b[4] === l))
+            .forEach((b) => {
+              const c = b[7] ? '#ffb02e' : '#ff5c3a';
+              h += `<rect x="${b[0]}" y="${b[1]}" width="${b[2] - b[0]}" height="${b[3] - b[1]}" fill="${c}" fill-opacity=".6"/>`;
+            });
+          h += `<circle cx="${START[0]}" cy="${START[1]}" r="6" fill="#12805c"/><rect x="${R[0]}" y="${R[1]}" width="${R[2] - R[0]}" height="${R[3] - R[1]}" fill="${ok === false ? '#c23030' : '#1f5fd1'}" fill-opacity=".45" stroke="${ok === false ? '#c23030' : '#1f5fd1'}" stroke-width="1.5"/>`;
+          map().innerHTML = h;
+        };
+        let tmr;
+        const form = () => ({
+          label: U('u_name').value.trim(),
+          level: lv(),
+          from: U('u_from').value,
+          to: U('u_to').value,
+          host: +U('u_host').value,
+          prods: U('u_prods').value,
+          rect: R.slice(),
+        });
+        const check = () => {
+          const f = form(),
+            errs = [];
+          if (f.label.length < 3) errs.push('Give the display a name (3+ characters).');
+          if (f.from && f.to && f.to < f.from) errs.push('End date is before the start date.');
+          if (f.to && f.to < today()) errs.push('End date is in the past.');
+          const pp = parseProds(f.prods);
+          errs.push(...pp.errs);
+          if (!pp.out.length && !pp.errs.length) errs.push('Add at least one product.');
+          const hostNames = raw(f.level, f.host).prods.map((p) => p.n.toLowerCase());
+          pp.out.forEach((p) => {
+            if (hostNames.includes(p.n.toLowerCase()))
+              errs.push('The host shop already lists "' + p.n + '".');
+          });
+          const cand = [
+              f.rect[0],
+              f.rect[1],
+              f.rect[2],
+              f.rect[3],
+              f.level,
+              f.from,
+              f.to,
+              f.label || '(draft)',
+              D.id,
+            ],
+            v = validateBlockers((ST.blk || []).filter((b) => b[8] !== D.id).concat([cand]));
+          errs.push(...v.errors);
+          const c = U('u_chk');
+          c.className = 'chk ' + (errs.length ? 'no' : 'ok');
+          c.textContent = errs.length
+            ? errs.map((e) => '✗ ' + e).join('\n')
+            : '✓ Safe to publish. Every shop, exit and the lift stay reachable from the main entrance with about 1.1 m clearance around the stall.';
+          U('u_pub').disabled = !!errs.length;
+          draw(
+            errs.some((e) => /overlaps|blocks|cuts|hallway|small|large|walkable|At most/.test(e))
+              ? false
+              : true,
+          );
+          return { f, pp, errs };
+        };
+        const later = () => {
+          clearTimeout(tmr);
+          tmr = setTimeout(check, 120);
+        };
+        ['u_name', 'u_from', 'u_to', 'u_host', 'u_prods'].forEach((id) =>
+          U(id).addEventListener('input', later),
+        );
+        U('u_lv').onchange = () => {
+          fillHost(null);
+          later();
+        };
+        ['u_x', 'u_y', 'u_w', 'u_h'].forEach((id) =>
+          U(id).addEventListener('input', () => {
+            const x = +U('u_x').value,
+              y = +U('u_y').value,
+              w = +U('u_w').value,
+              h = +U('u_h').value;
+            R.splice(0, 4, x, y, x + w, y + h);
+            U('u_host').value = nearest();
+            later();
+          }),
+        );
+        let st = null;
+        const pt = (e) => {
+          const r = map().getBoundingClientRect();
+          return [
+            Math.round(PB[0] + ((e.clientX - r.left) / r.width) * (PB[2] - PB[0])),
+            Math.round(PB[1] + ((e.clientY - r.top) / r.height) * (PB[3] - PB[1])),
+          ];
+        };
+        map().onpointerdown = (e) => {
+          st = pt(e);
+          map().setPointerCapture(e.pointerId);
+        };
+        map().onpointermove = (e) => {
+          if (!st) return;
+          const p = pt(e);
+          R.splice(
+            0,
+            4,
+            Math.min(st[0], p[0]),
+            Math.min(st[1], p[1]),
+            Math.max(st[0], p[0]),
+            Math.max(st[1], p[1]),
+          );
+          sync();
+          draw();
+        };
+        map().onpointerup = () => {
+          if (!st) return;
+          st = null;
+          U('u_host').value = nearest();
+          check();
+        };
+        U('u_sd').onclick = async () => {
+          const f = form();
+          if (!f.label) return (U('u_chk').textContent = 'Name the draft first.');
+          const dr = {
+            id: D.id,
+            label: f.label,
+            level: f.level,
+            rect: f.rect,
+            from: f.from,
+            to: f.to,
+            host: f.host,
+            prods: f.prods,
+          };
+          await mutate(() => {
+            ST.drafts = (ST.drafts || []).filter((x) => x.id !== D.id).concat([dr]);
+          }, `Saved draft "${f.label}"`);
+          dg2.close();
+        };
+        U('u_pub').onclick = async () => {
+          const { f, pp, errs } = check();
+          if (errs.length) return;
+          const at = popupFront(f.rect);
+          await mutate(
+            (own) => {
+              ST.blk = (ST.blk || []).filter((x) => x[8] !== D.id);
+              ST.blk.push([...f.rect, f.level, f.from, f.to, f.label, D.id]);
+              const o = own(f.level, f.host);
+              pp.out.forEach((p) => {
+                const q = { ...p, ts: Date.now(), at, pop: D.id };
+                if (f.from) q.from = f.from;
+                if (f.to) q.to = f.to;
+                o.prods.push(q);
+              });
+              ST.drafts = (ST.drafts || []).filter((x) => x.id !== D.id);
+            },
+            `Published pop-up "${f.label}" on Level ${f.level + 1}`,
+          );
+          dg2.close();
+        };
+        sync();
+        check();
+        dg2.showModal();
+      }
+      const dg2 = $('#pd');
+      /* ---------- wiring ---------- */
+      document.querySelectorAll('nav button').forEach(
+        (b) =>
+          (b.onclick = () => {
+            document
+              .querySelectorAll('nav button')
+              .forEach((x) => x.classList.toggle('on', x === b));
+            ['prod', 'pop', 'act'].forEach((t) => ($('#' + t).hidden = b.dataset.t !== t));
+          }),
+      );
+      ['q', 'fl', 'fs', 'ft'].forEach((id) =>
+        $('#' + id).addEventListener('input', () => {
+          page = 0;
+          if (id === 'fl') fillShopFilter();
+          render();
+        }),
+      );
+      function fillShopFilter() {
+        const l = $('#fl').value,
+          cur = $('#fs').value,
+          seen = new Map();
+        (l === '' ? [0, 1, 2] : [+l]).forEach((L) =>
+          shops(L).forEach((i) => seen.set(raw(L, i).name, 1)),
+        );
+        $('#fs').innerHTML =
+          '<option value="">All shops</option>' +
+          [...seen.keys()]
+            .sort()
+            .map((n) => `<option value="${esc(n)}">${esc(n)}</option>`)
+            .join('');
+        if (seen.has(cur)) $('#fs').value = cur;
+      }
+      document.querySelectorAll('th[data-s]').forEach(
+        (h) =>
+          (h.onclick = () => {
+            const k = h.dataset.s;
+            sort = sort.k === k ? { k, d: -sort.d } : { k, d: 1 };
+            render();
+          }),
+      );
+      $('#pp').onclick = () => {
+        page--;
+        render();
+      };
+      $('#pn').onclick = () => {
+        page++;
+        render();
+      };
+      (async () => {
+        await load();
+        fillFilters();
+        fillShopFilter();
+        render();
+        if (LIVE) {
+          connect();
+          pollHooks();
+        }
+      })();
+    </script>
+  </body>
+</html>

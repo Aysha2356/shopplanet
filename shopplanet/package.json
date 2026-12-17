@@ -1,0 +1,19 @@
+{
+  "name": "shopplanet",
+  "version": "1.0.0",
+  "description": "Browser-based 3D indoor store navigation with live staff updates and a pop-up stall safety gate.",
+  "license": "MIT",
+  "private": true,
+  "engines": {
+    "node": ">=18"
+  },
+  "scripts": {
+    "start": "node server/server.js",
+    "test": "node --test \"tests/*.test.js\"",
+    "format": "prettier --write .",
+    "format:check": "prettier --check ."
+  },
+  "devDependencies": {
+    "prettier": "3.3.3"
+  }
+}

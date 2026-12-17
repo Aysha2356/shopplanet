@@ -1,0 +1,271 @@
+/* "HUD" skin: matches the route visualizer (black canvas, mono type, thin blue-grey lines, one blue accent).
+   Applies unless the person switches to the light theme with More > Theme. */
+body:not(.light) {
+  --bg: #000;
+  --p: #05090f;
+  --p2: #0b1320;
+  --ln: #223249;
+  --tx: #e6f0ff;
+  --lo: #5f7a99;
+  --ac: #3b6dff;
+  --acfg: #fff;
+  font-family: ui-monospace, Menlo, Consolas, 'Segoe UI', monospace;
+  font-size: 13px;
+}
+body:not(.light) button,
+body:not(.light) input,
+body:not(.light) select,
+body:not(.light) textarea {
+  font-family: inherit;
+}
+body:not(.light) aside {
+  background: #02050a;
+  box-shadow: none;
+  border-right: 1px solid var(--ln);
+}
+body:not(.light) main {
+  background: #000;
+}
+/* brand + headings */
+body:not(.light) .br i {
+  background: none;
+  border: 2px solid var(--ac);
+  box-shadow: 0 0 12px rgba(59, 109, 255, 0.6);
+  width: 20px;
+  height: 20px;
+}
+body:not(.light) .br {
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  font-size: 14px;
+}
+body:not(.light) .br span {
+  color: var(--ac);
+}
+body:not(.light) #h,
+body:not(.light) .sum span,
+body:not(.light) .kp span {
+  letter-spacing: 0.1em;
+  font-size: 10px;
+}
+/* controls: small, squared, thin border */
+body:not(.light) #lang,
+body:not(.light) .chip,
+body:not(.light) .ov button,
+body:not(.light) #mic,
+body:not(.light) .ad,
+body:not(.light) .nh {
+  border-radius: 6px;
+  background: var(--p2);
+  border: 1px solid var(--ln);
+  color: #cfe3ff;
+  backdrop-filter: none;
+}
+body:not(.light) .chip {
+  color: var(--lo);
+}
+body:not(.light) .ov button:hover,
+body:not(.light) .chip:hover,
+body:not(.light) #lang:hover {
+  border-color: var(--ac);
+  transform: none;
+}
+body:not(.light) .chip.on,
+body:not(.light) .ov button.on,
+body:not(.light) #loc.on,
+body:not(.light) #steps .on,
+body:not(.light) #scan,
+body:not(.light) #locbar button,
+body:not(.light) .lbar button,
+body:not(.light) .fb,
+body:not(.light) .fm #ok,
+body:not(.light) #menu button.on,
+body:not(.light) #sc .lv2 .on,
+body:not(.light) #db .bs,
+body:not(.light) #ed .bs {
+  background: var(--ac) !important;
+  color: #fff !important;
+  border-color: var(--ac) !important;
+  box-shadow: 0 0 10px rgba(59, 109, 255, 0.45);
+}
+body:not(.light) .chip.on,
+body:not(.light) .chip:hover {
+  box-shadow: none;
+}
+body:not(.light) #q {
+  background: var(--p2);
+  border: 1px solid var(--ln);
+  border-radius: 6px;
+}
+body:not(.light) #q:focus {
+  border-color: var(--ac);
+  box-shadow: 0 0 0 1px var(--ac);
+}
+body:not(.light) #steps span {
+  border-radius: 5px;
+  background: var(--p2);
+  border: 1px solid var(--ln);
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+}
+body:not(.light) #steps .dn {
+  color: #8fb2d9;
+}
+/* cards and lists */
+body:not(.light) .res,
+body:not(.light) .card,
+body:not(.light) .sum div,
+body:not(.light) .kp div,
+body:not(.light) .er {
+  background: var(--p2);
+  border: 1px solid var(--ln);
+  border-radius: 6px;
+}
+body:not(.light) .res:hover,
+body:not(.light) .card.hl {
+  border-color: var(--ac);
+  box-shadow: none;
+}
+body:not(.light) .card.hl {
+  box-shadow: 0 0 0 1px var(--ac) inset;
+}
+body:not(.light) #list > *:hover {
+  transform: none;
+  box-shadow: none;
+}
+body:not(.light) .ri,
+body:not(.light) .pi,
+body:not(.light) .ic {
+  border-radius: 6px;
+  background: rgba(59, 109, 255, 0.1);
+}
+body:not(.light) .sum b,
+body:not(.light) .kp b {
+  color: #fff;
+}
+body:not(.light) .tag {
+  border-radius: 4px;
+}
+body:not(.light) .lbar {
+  border-radius: 6px;
+  background: rgba(255, 176, 46, 0.08);
+  border-color: rgba(255, 176, 46, 0.4);
+}
+body:not(.light) .tools,
+body:not(.light) .tools b {
+  color: var(--lo);
+}
+body:not(.light) .tools b {
+  color: #cfe3ff;
+}
+body:not(.light) #api {
+  color: #8fb2d9;
+}
+/* floating panels */
+body:not(.light) #menu,
+body:not(.light) #locbar,
+body:not(.light) #hl,
+body:not(.light) #tip,
+body:not(.light) #sv,
+body:not(.light) #livepill {
+  background: #05090f;
+  border: 1px solid var(--ln);
+  border-radius: 6px;
+  box-shadow: 0 8px 30px #000a;
+}
+body:not(.light) #menu button {
+  border-radius: 6px !important;
+}
+body:not(.light) #db .bx,
+body:not(.light) #ed .bx,
+body:not(.light) #sc .bx,
+body:not(.light) .fm .bx {
+  background: #05090f;
+  border: 1px solid var(--ln);
+  border-radius: 8px;
+}
+body:not(.light) #sc .g button,
+body:not(.light) #sc .lv2 button {
+  border-radius: 6px;
+}
+body:not(.light) #db select,
+body:not(.light) #ed select,
+body:not(.light) #ed input,
+body:not(.light) #ed textarea {
+  border-radius: 6px;
+  background: var(--p2);
+}
+body:not(.light) #leg button {
+  border-radius: 5px;
+}
+body:not(.light) .bars i {
+  background: linear-gradient(var(--ac), #3b6dff33);
+  border-radius: 2px 2px 0 0;
+}
+/* 2D map: dark floor, light labels, glowing route like the visualizer */
+body:not(.light) #map {
+  background: #02050b;
+  border-radius: 0;
+  box-shadow: none;
+  border: 1px solid var(--ln);
+}
+body:not(.light) .nm {
+  fill: #cfe3ff;
+  stroke: #02050b;
+  stroke-width: 2px;
+}
+body:not(.light) .st.dim {
+  fill: rgba(0, 0, 0, 0.65);
+}
+body:not(.light) .st:hover {
+  fill: rgba(59, 109, 255, 0.22);
+}
+body:not(.light) .st.sel {
+  fill: rgba(59, 109, 255, 0.3);
+  stroke: #6f93ff;
+}
+body:not(.light) .pc {
+  stroke: #02050b;
+  stroke-width: 7;
+}
+body:not(.light) .pl {
+  stroke: #9fd0ff;
+  stroke-width: 3;
+  stroke-dasharray: none;
+  animation: none;
+  filter: drop-shadow(0 0 3px #4da3ff) drop-shadow(0 0 8px #3b6dff);
+}
+body:not(.light) .dst {
+  fill: #ffb02e;
+  stroke: #02050b;
+}
+body:not(.light) .wk {
+  fill: #fff;
+  stroke: #3b6dff;
+}
+body:not(.light) .med {
+  fill: #3b6dff;
+  stroke: #fff;
+}
+body:not(.light) .mep {
+  fill: rgba(59, 109, 255, 0.3);
+}
+body:not(.light) .met {
+  fill: #9fd0ff;
+  stroke: #02050b;
+}
+body:not(.light) .cor {
+  fill: rgba(59, 109, 255, 0.28) !important;
+}
+body:not(.light) #toast {
+  background: #05090f;
+  border-radius: 6px;
+}
+body:not(.light) #map rect[fill='#fff'],
+body:not(.light) #map rect[fill='#ffffff'] {
+  fill: #02050b;
+}
+/* the supplied floor-plan picture is dark-on-white: invert it so walls read as light lines on black */
+body:not(.light) #map image {
+  filter: invert(1) hue-rotate(180deg) brightness(0.9) contrast(1.05);
+}
